@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>🔥 PRO Task Manager</title>
+
+<style>
+body{
+    font-family:Arial;
+    background:linear-gradient(135deg,#667eea,#764ba2);
+    color:white;
+    padding:20px;
+}
+
+.box{
+    background:white;
+    color:black;
+    padding:20px;
+    border-radius:10px;
+    width:300px;
+}
+
+.task{
+    background:#eee;
+    color:black;
+    margin-top:10px;
+    padding:10px;
+    border-radius:8px;
+}
+
+.urgent{
+    background:red !important;
+    color:white;
+}
+</style>
+
+</head>
+
+<body>
+
+<h2>🔥 PRO Task Manager</h2>
+
+<div class="box">
+
+<input id="name" placeholder="Task name"><br><br>
+
+<select id="priority">
+<option value="">Select Priority</option>
+<option>LOW</option>
+<option>MEDIUM</option>
+<option>URGENT</option>
+</select><br><br>
+
+<button onclick="addTask()">Add Task</button>
+
+</div>
+
+<!-- ✅ FILTER -->
+<br>
+<select onchange="filterTasks(this.value)">
+<option value="ALL">Show All</option>
+<option value="LOW">LOW</option>
+<option value="MEDIUM">MEDIUM</option>
+<option value="URGENT">URGENT</option>
+</select>
+
+<!-- ✅ OUTPUT -->
+<div id="output"></div>
+
+<script>
+
+// ✅ CLASS
+class Task{
+    constructor(id,name,priority){
+        this.id=id;
+        this.name=name;
+        this.priority=priority;
+    }
+}
+
+let tasks=[];
+let idCounter=1;
+
+// ✅ ADD
+function addTask(){
+
+let name=document.getElementById("name").value;
+let priority=document.getElementById("priority").value;
+
+if(name=="" || priority==""){
+    alert("Fill all fields!");
+    return;
+}
+
+let t=new Task(idCounter++,name,priority);
+
+tasks.push(t);
+
+displayTasks();
+
+document.getElementById("name").value="";
+document.getElementById("priority").value="";
+}
+
+// ✅ DISPLAY
+function displayTasks(list=tasks){
+
+let output=document.getElementById("output");
+output.innerHTML="";
+
+list.forEach(task=>{
+
+let div=document.createElement("div");
+div.className="task";
+
+if(task.priority==="URGENT"){
+    div.classList.add("urgent");
+}
+
+div.innerHTML=`
+<h4>${task.name}</h4>
+<p>Priority: ${task.priority}</p>
+
+<button onclick="editTask(${task.id})">✏ Edit</button>
+<button onclick="deleteTask(${task.id})">❌ Delete</button>
+`;
+
+output.appendChild(div);
+
+});
+}
+
+// ✅ DELETE
+function deleteTask(id){
+tasks=tasks.filter(t=>t.id!==id);
+displayTasks();
+}
+
+// ✅ EDIT
+function editTask(id){
+
+let t=tasks.find(x=>x.id===id);
+
+let newName=prompt("Edit task:",t.name);
+
+if(newName){
+    t.name=newName;
+}
+
+let newPriority=prompt("Edit priority (LOW/MEDIUM/URGENT):",t.priority);
+
+if(newPriority){
+    t.priority=newPriority.toUpperCase();
+}
+
+displayTasks();
+}
+
+// ✅ FILTER
+function filterTasks(p){
+
+if(p==="ALL"){
+    displayTasks();
+}else{
+    let filtered=tasks.filter(t=>t.priority===p);
+    displayTasks(filtered);
+}
+
+}
+
+</script>
+
+</body>
+</html>
